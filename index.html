@@ -10135,6 +10135,14 @@ const L={n:"מספר עבודה",to:"הנמען",a:"כתובת הנכס",g:"גו
 const b64d=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(k,v)=>["val","kin","land"].includes(k)?Number(v).toLocaleString("he-IL")+" ₪":v;
+async function loadReplaced(){
+ try{const r=await fetch("replaced.json?t="+Date.now(),{cache:"no-store"});if(r.ok)return await r.json();}catch(e){}
+ return {};
+}
+async function sigId(s){
+ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+ return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16);
+}
 async function verify(text){
  const box=document.getElementById("result");
  try{
@@ -10148,6 +10156,14 @@ async function verify(text){
   }
   if(!ok)throw 0;
   const d=JSON.parse(new TextDecoder().decode(payload));
+  const rep=(await loadReplaced())[await sigId(s)];
+  let rows0="";for(const k in L)if(d[k]!==undefined)rows0+=`<tr><td>${L[k]}</td><td>${esc(fmt(k,d[k]))}</td></tr>`;
+  if(rep){
+   box.innerHTML=`<div class="card bad"><div class="status">⚠ דו"ח זה הוחלף בדו"ח מעודכן</div>
+   הקוד הונפק ע"י משרד פינחס ארגוב, אך הדו"ח הוחלף בדו"ח מעודכן${rep.date?` ביום ${esc(rep.date)}`:""}. אין להסתמך על נתוני דו"ח זה – יש לפנות למשרד לקבלת הדו"ח העדכני.
+   <table style="margin-top:10px;opacity:.6">${rows0}</table></div>`;
+   box.scrollIntoView({behavior:"smooth"});return;
+  }
   let rows="";for(const k in L)if(d[k]!==undefined)rows+=`<tr><td>${L[k]}</td><td>${esc(fmt(k,d[k]))}</td></tr>`;
   box.innerHTML=`<div class="card ok"><div class="status">✓ מקורי – הונפק ע"י משרד פינחס ארגוב</div><table>${rows}</table>
   <div class="note">אם נתון כלשהו בדו"ח שבידך שונה מהמוצג כאן – הדו"ח שונה לאחר הנפקתו.</div></div>`;
