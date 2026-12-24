@@ -10127,7 +10127,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 });
 </script>
 <script>
-const PUBLIC_KEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErt5XQ_DXbOWUyejIYsTA4ZfigNtEIn55lwV1QAlOTlqGJVGsVaOq5cYovgUFTPaZBcx_daZPuFqMo5cdFXf2Ow";
+const PUBLIC_KEYS=[
+ "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExy6-OUvjm38ZRvSf4uS9JsqBEDqGcn2PO8gIQEPBc4_XsnXX2tlFnTu_oVKb7AJljm4j8ZuYlazICihY9QZz8A" // מפתח קבע – נוצר 24.12.2026
+];
 const L={n:"מספר עבודה",to:"הנמען",a:"כתובת הנכס",g:"גוש",h:"חלקה",t:"תת חלקה",
  val:"שווי הנכס",kin:"ערך כינון",land:"שווי הקרקע",d:"תאריך השומה",k:"המועד הקובע"};
 const b64d=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
@@ -10139,8 +10141,11 @@ async function verify(text){
   const frag=text.includes("#")?text.split("#")[1]:text;
   const [p,s]=frag.split(".");
   const payload=b64d(p),sig=b64d(s);
-  const key=await crypto.subtle.importKey("spki",b64d(PUBLIC_KEY),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-  const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,sig,payload);
+  let ok=false;
+  for(const pk of PUBLIC_KEYS){
+   const key=await crypto.subtle.importKey("spki",b64d(pk),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+   if(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,sig,payload)){ok=true;break;}
+  }
   if(!ok)throw 0;
   const d=JSON.parse(new TextDecoder().decode(payload));
   let rows="";for(const k in L)if(d[k]!==undefined)rows+=`<tr><td>${L[k]}</td><td>${esc(fmt(k,d[k]))}</td></tr>`;
