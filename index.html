@@ -10131,7 +10131,7 @@ const PUBLIC_KEYS=[
  "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExy6-OUvjm38ZRvSf4uS9JsqBEDqGcn2PO8gIQEPBc4_XsnXX2tlFnTu_oVKb7AJljm4j8ZuYlazICihY9QZz8A" // מפתח קבע – נוצר 24.12.2026
 ];
 const L={n:"מספר עבודה",to:"הנמען",a:"כתובת הנכס",g:"גוש",h:"חלקה",t:"תת חלקה",
- val:"שווי הנכס",kin:"ערך כינון",land:"שווי הקרקע",d:"תאריך השומה",k:"המועד הקובע"};
+ val:"שווי הנכס / שווי לבטוחה",kin:"ערך כינון",land:"שווי הקרקע",d:"תאריך השומה",k:"המועד הקובע"};
 const b64d=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(k,v)=>["val","kin","land"].includes(k)?Number(v).toLocaleString("he-IL")+" ₪":v;
